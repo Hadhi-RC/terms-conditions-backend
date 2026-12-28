@@ -55,3 +55,9 @@ pids
 *.pid
 *.seed
 *.pid.lock
+
+/.agents
+/.claude
+AGENTS.md
+CLAUDE.md
+MEMORY.md
