@@ -27,7 +27,7 @@ A route handler can return a web `Response`, a `ReadableStream` or an async gene
 
 Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
 
-In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by default), `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm test`, `npm run test:e2e`).
+In this project, `apps/terms-api/src/main.ts` creates the app and listens on `PORT` (3000 by default), `apps/terms-api/src/app.module.ts` is the root module that imports the others, and `libs/core/src/config/env/` handles environment loading and fail-fast startup validation (`env.error.ts`, `env.schema.ts`, `env.service.ts`, `env.module.ts`, `index.ts`). Build output is `dist/apps/terms-api/src/main.js`. Start scripts use `cross-env` (`start:local`, `start:dev`, `start:uat`, `start:prod`). Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`pnpm test`, `pnpm run test:e2e`).
 
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
 
@@ -48,7 +48,8 @@ When a task depends on how the app behaves in production - an error users hit, a
 - NestJS API, SvelteKit web app, PostgreSQL with Drizzle
 
 ## Current step
-- Delivery step 1: project setup, Dockerfile, Compose, environment configuration
+- Delivery step 1 complete: project setup, Dockerfile, Compose (`postgres` `127.0.0.1:5432`, `api` `127.0.0.1:3000`), env config & startup validation (`libs/core/src/config/env/`), `cross-env` scripts, `env.schema.spec.ts` (7/7 passing)
+- Next: Delivery step 2 (PostgreSQL schema, Drizzle config, migrations, seed data)
 
 ## Working agreement
 - Follow the delivery steps in order
