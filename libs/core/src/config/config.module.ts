@@ -1,19 +1,18 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { EnvModule } from './env/env.module.js';
-import { resolveEnvFilePaths, validateEnvironment } from './env/env.schema.js';
+import { EnvModule, resolveEnvFilePaths, validateEnvironment } from './env/index.js';
 
 @Global()
 @Module({
-  imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      cache: true,
-      validate: validateEnvironment,
-      envFilePath: resolveEnvFilePaths(),
-    }),
-    EnvModule,
-  ],
-  exports: [ConfigModule, EnvModule],
+	imports: [
+		ConfigModule.forRoot({
+			isGlobal: true,
+			cache: true,
+			validate: validateEnvironment,
+			envFilePath: resolveEnvFilePaths(),
+		}),
+		EnvModule,
+	],
+	exports: [ConfigModule, EnvModule],
 })
 export class AppConfigModule {}
