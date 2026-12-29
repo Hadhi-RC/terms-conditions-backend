@@ -54,6 +54,7 @@ export class EnvService implements OnModuleInit {
       API_PREFIX: this.nestConfigService.get('API_PREFIX'),
       CORS_ORIGIN: this.nestConfigService.get('CORS_ORIGIN'),
       DATABASE_URL: this.nestConfigService.get('DATABASE_URL'),
+      DATABASE_URL_UNPOOLED: this.nestConfigService.get('DATABASE_URL_UNPOOLED'),
       JWT_ACCESS_SECRET: this.nestConfigService.get('JWT_ACCESS_SECRET'),
       JWT_REFRESH_SECRET: this.nestConfigService.get('JWT_REFRESH_SECRET'),
       JWT_ACCESS_EXPIRES_IN: this.nestConfigService.get('JWT_ACCESS_EXPIRES_IN'),

@@ -8,6 +8,7 @@ MEMORY.md
 /node_modules
 /build
 *.tsbuildinfo
+postman
 
 # Logs
 logs
@@ -61,3 +62,4 @@ pids
 AGENTS.md
 CLAUDE.md
 MEMORY.md
+.neon

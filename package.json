@@ -20,10 +20,17 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
-    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:grants": "nest build && node dist/db/apply-grants.js",
+    "db:seed": "nest build && node dist/db/seed.js",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@casl/ability": "^7.1.4",
+    "@neon/config": "^1.20.0",
+    "@neon/env": "^2.2.1",
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "^12.1.2",
     "@nestjs/core": "^12.0.1",
