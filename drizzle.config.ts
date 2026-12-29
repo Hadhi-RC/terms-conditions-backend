@@ -16,7 +16,7 @@ if (!url) {
 
 export default defineConfig({
   dialect: 'postgresql',
-  schema: './libs/core/src/db/schema.ts',
+  schema: './libs/core/src/db/schema/**/*.schema.ts',
   out: './db/migrations',
   dbCredentials: {
     url,

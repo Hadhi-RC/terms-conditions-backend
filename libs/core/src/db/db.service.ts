@@ -3,7 +3,7 @@ import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { sql } from 'drizzle-orm';
 import pg from 'pg';
 import { EnvService } from '../config/env/index.js';
-import * as schema from './schema.js';
+import * as schema from './schema/index.js';
 
 export type AppDatabase = NodePgDatabase<typeof schema>;
 export type DbTransaction = Parameters<Parameters<AppDatabase['transaction']>[0]>[0];
