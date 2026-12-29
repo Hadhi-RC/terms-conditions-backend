@@ -24,6 +24,8 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:grants": "nest build && node dist/db/apply-grants.js",
+    "db:seed": "nest build && node dist/db/seed.js",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
