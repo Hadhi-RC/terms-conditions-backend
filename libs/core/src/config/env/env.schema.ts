@@ -9,6 +9,7 @@ export interface EnvType {
   API_PREFIX: string;
   CORS_ORIGIN: string;
   DATABASE_URL: string;
+  DATABASE_URL_UNPOOLED?: string;
   JWT_ACCESS_SECRET: string;
   JWT_REFRESH_SECRET: string;
   JWT_ACCESS_EXPIRES_IN: string;
@@ -82,6 +83,7 @@ export function parseEnv(config: Record<string, unknown>): EnvType {
     API_PREFIX: optionalString(config.API_PREFIX) ?? 'api/v1',
     CORS_ORIGIN: optionalString(config.CORS_ORIGIN) ?? 'http://localhost:5173',
     DATABASE_URL: databaseUrl,
+    DATABASE_URL_UNPOOLED: optionalString(config.DATABASE_URL_UNPOOLED),
     JWT_ACCESS_SECRET: jwtAccessSecret,
     JWT_REFRESH_SECRET: jwtRefreshSecret,
     JWT_ACCESS_EXPIRES_IN: optionalString(config.JWT_ACCESS_EXPIRES_IN) ?? '15m',
