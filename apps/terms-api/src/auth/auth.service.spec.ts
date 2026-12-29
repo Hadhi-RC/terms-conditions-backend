@@ -2,12 +2,12 @@ import { UnauthorizedException } from '@nestjs/common';
 import type { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcrypt';
 import { describe, expect, it, vi } from 'vitest';
-import { AUTH_ERRORS } from '../../../../libs/core/src/auth/index.js';
+import { AUTH_ERRORS, AUTH_MESSAGES } from '../../../../libs/core/src/auth/index.js';
 import type { EnvService } from '../../../../libs/core/src/config/env/index.js';
 import type { DbService } from '../../../../libs/core/src/db/index.js';
 import { AuthService } from './auth.service.js';
 
-function createDbMock(rows: unknown[]) {
+function createDbMock(rows: unknown[], updatedRows: unknown[] = []) {
   const limit = vi.fn().mockResolvedValue(rows);
   const where = vi.fn().mockReturnValue({ limit });
   const innerJoin = vi.fn().mockReturnValue({ where });
@@ -17,7 +17,8 @@ function createDbMock(rows: unknown[]) {
   const values = vi.fn().mockResolvedValue(undefined);
   const insert = vi.fn().mockReturnValue({ values });
 
-  const updateWhere = vi.fn().mockResolvedValue(undefined);
+  const returning = vi.fn().mockResolvedValue(updatedRows);
+  const updateWhere = vi.fn().mockReturnValue({ returning });
   const set = vi.fn().mockReturnValue({ where: updateWhere });
   const update = vi.fn().mockReturnValue({ set });
 
@@ -27,7 +28,7 @@ function createDbMock(rows: unknown[]) {
   return {
     db: { select, insert, update },
     transaction,
-    mocks: { select, insert, update, set, updateWhere },
+    mocks: { select, insert, update, set, updateWhere, returning },
   };
 }
 
@@ -137,6 +138,35 @@ describe('AuthService', () => {
       expect.objectContaining({
         mustChangePassword: false,
       }),
+    );
+  });
+
+  it('revokes an active refresh token on logout', async () => {
+    const dbMock = createDbMock([], [{ id: 10 }]);
+    const service = new AuthService(dbMock as unknown as DbService, jwtService, envService);
+
+    const result = await service.logout(1, { refreshToken: 'active-token' });
+
+    expect(result).toEqual({ message: AUTH_MESSAGES.LOGGED_OUT });
+    expect(dbMock.mocks.update).toHaveBeenCalledTimes(1);
+    expect(dbMock.mocks.select).not.toHaveBeenCalled();
+  });
+
+  it('throws already logged out when refresh token was already revoked', async () => {
+    const dbMock = createDbMock([{ revokedAt: new Date() }], []);
+    const service = new AuthService(dbMock as unknown as DbService, jwtService, envService);
+
+    await expect(service.logout(1, { refreshToken: 'revoked-token' })).rejects.toThrow(
+      new UnauthorizedException(AUTH_ERRORS.ALREADY_LOGGED_OUT),
+    );
+  });
+
+  it('throws invalid refresh token when logout token does not exist for user', async () => {
+    const dbMock = createDbMock([], []);
+    const service = new AuthService(dbMock as unknown as DbService, jwtService, envService);
+
+    await expect(service.logout(1, { refreshToken: 'unknown-token' })).rejects.toThrow(
+      new UnauthorizedException(AUTH_ERRORS.INVALID_REFRESH_TOKEN),
     );
   });
 });

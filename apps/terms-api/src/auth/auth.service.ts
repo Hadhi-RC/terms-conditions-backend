@@ -1,38 +1,43 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcrypt';
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import {
   AUTH_ERRORS,
+  AUTH_MESSAGES,
   BCRYPT_ROUNDS,
   REFRESH_TOKEN_BYTES,
   type JwtAccessPayload,
 } from '../../../../libs/core/src/auth/index.js';
 import { EnvService } from '../../../../libs/core/src/config/env/index.js';
-import { DbService, schema, type AdminRole } from '../../../../libs/core/src/db/index.js';
+import {
+  ADMIN_USER_STATUS,
+  DbService,
+  schema,
+  type AdminRole,
+} from '../../../../libs/core/src/db/index.js';
+import {
+  DEFAULT_REFRESH_EXPIRY_MS,
+  hashToken,
+  parseDurationMs,
+} from '../../../../libs/core/src/utils/index.js';
+import type {
+  LoginResponseDto,
+  MeResponseDto,
+  RefreshResponseDto,
+} from './dto/auth-response.dto.js';
 import type { ChangePasswordDto } from './dto/change-password.dto.js';
 import type { LoginDto } from './dto/login.dto.js';
 import type { LogoutDto } from './dto/logout.dto.js';
 import type { RefreshDto } from './dto/refresh.dto.js';
 
-const DURATION_MS_MULTIPLIERS: Record<string, number> = {
-  s: 1_000,
-  m: 60_000,
-  h: 3_600_000,
-  d: 86_400_000,
-};
-
-function parseDurationMs(value: string, fallbackMs: number): number {
-  const match = /^(\d+)([smhd])$/i.exec(value.trim());
-  if (!match) return fallbackMs;
-  const amount = Number(match[1]);
-  const unit = match[2].toLowerCase();
-  return amount * (DURATION_MS_MULTIPLIERS[unit] ?? fallbackMs);
-}
-
-function hashToken(rawToken: string): string {
-  return createHash('sha256').update(rawToken).digest('hex');
+interface AuthUserRecord {
+  id: number;
+  email: string;
+  role: string;
+  status: string;
+  mustChangePassword: boolean;
 }
 
 @Injectable()
@@ -43,11 +48,7 @@ export class AuthService {
     private readonly envService: EnvService,
   ) {}
 
-  async login(dto: LoginDto): Promise<{
-    accessToken: string;
-    refreshToken: string;
-    mustChangePassword: boolean;
-  }> {
+  async login(dto: LoginDto): Promise<LoginResponseDto> {
     const email = dto.email.trim().toLowerCase();
 
     const [user] = await this.dbService.db
@@ -63,7 +64,7 @@ export class AuthService {
       .where(eq(schema.adminUsers.email, email))
       .limit(1);
 
-    if (!user || user.status === 'DISABLED') {
+    if (!user) {
       throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
     }
 
@@ -72,13 +73,9 @@ export class AuthService {
       throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
     }
 
-    const accessToken = await this.signAccessToken({
-      sub: user.id,
-      email: user.email,
-      role: user.role as AdminRole,
-      mustChangePassword: user.mustChangePassword,
-    });
+    this.assertUserActive(user);
 
+    const accessToken = await this.signAccessToken(user);
     const refreshToken = await this.issueRefreshToken(user.id);
 
     return {
@@ -88,17 +85,14 @@ export class AuthService {
     };
   }
 
-  async refresh(dto: RefreshDto): Promise<{
-    accessToken: string;
-    refreshToken: string;
-  }> {
+  async refresh(dto: RefreshDto): Promise<RefreshResponseDto> {
     const incomingHash = hashToken(dto.refreshToken);
     const now = new Date();
 
     const [tokenRow] = await this.dbService.db
       .select({
-        id: schema.refreshToken.id,
-        userId: schema.refreshToken.userId,
+        tokenId: schema.refreshToken.id,
+        id: schema.refreshToken.userId,
         email: schema.adminUsers.email,
         role: schema.adminUsers.role,
         status: schema.adminUsers.status,
@@ -115,9 +109,11 @@ export class AuthService {
       )
       .limit(1);
 
-    if (!tokenRow || tokenRow.status === 'DISABLED') {
+    if (!tokenRow) {
       throw new UnauthorizedException(AUTH_ERRORS.INVALID_REFRESH_TOKEN);
     }
+
+    this.assertUserActive(tokenRow, AUTH_ERRORS.INVALID_REFRESH_TOKEN);
 
     const newRefreshToken = randomBytes(REFRESH_TOKEN_BYTES).toString('hex');
     const newRefreshHash = hashToken(newRefreshToken);
@@ -127,21 +123,16 @@ export class AuthService {
       await tx
         .update(schema.refreshToken)
         .set({ revokedAt: now })
-        .where(eq(schema.refreshToken.id, tokenRow.id));
+        .where(eq(schema.refreshToken.id, tokenRow.tokenId));
 
       await tx.insert(schema.refreshToken).values({
-        userId: tokenRow.userId,
+        userId: tokenRow.id,
         tokenHash: newRefreshHash,
         expiresAt,
       });
     });
 
-    const accessToken = await this.signAccessToken({
-      sub: tokenRow.userId,
-      email: tokenRow.email,
-      role: tokenRow.role as AdminRole,
-      mustChangePassword: tokenRow.mustChangePassword,
-    });
+    const accessToken = await this.signAccessToken(tokenRow);
 
     return {
       accessToken,
@@ -149,10 +140,10 @@ export class AuthService {
     };
   }
 
-  async logout(userId: number, dto: LogoutDto): Promise<void> {
+  async logout(userId: number, dto: LogoutDto): Promise<{ message: string }> {
     const tokenHash = hashToken(dto.refreshToken);
 
-    await this.dbService.db
+    const [revoked] = await this.dbService.db
       .update(schema.refreshToken)
       .set({ revokedAt: new Date() })
       .where(
@@ -161,7 +152,29 @@ export class AuthService {
           eq(schema.refreshToken.tokenHash, tokenHash),
           isNull(schema.refreshToken.revokedAt),
         ),
-      );
+      )
+      .returning({ id: schema.refreshToken.id });
+
+    if (!revoked) {
+      const [existing] = await this.dbService.db
+        .select({ revokedAt: schema.refreshToken.revokedAt })
+        .from(schema.refreshToken)
+        .where(
+          and(
+            eq(schema.refreshToken.userId, userId),
+            eq(schema.refreshToken.tokenHash, tokenHash),
+          ),
+        )
+        .limit(1);
+
+      if (existing?.revokedAt) {
+        throw new UnauthorizedException(AUTH_ERRORS.ALREADY_LOGGED_OUT);
+      }
+
+      throw new UnauthorizedException(AUTH_ERRORS.INVALID_REFRESH_TOKEN);
+    }
+
+    return { message: AUTH_MESSAGES.LOGGED_OUT };
   }
 
   async changePassword(userId: number, dto: ChangePasswordDto): Promise<void> {
@@ -193,14 +206,7 @@ export class AuthService {
       .where(eq(schema.adminUsers.id, userId));
   }
 
-  async me(userId: number): Promise<{
-    id: number;
-    name: string;
-    email: string;
-    role: string;
-    mustChangePassword: boolean;
-    tenants: Array<{ id: string; isDefault: boolean }>;
-  }> {
+  async me(userId: number): Promise<MeResponseDto> {
     const [user] = await this.dbService.db
       .select({
         id: schema.adminUsers.id,
@@ -231,7 +237,22 @@ export class AuthService {
     };
   }
 
-  private async signAccessToken(payload: JwtAccessPayload): Promise<string> {
+  private assertUserActive(
+    user: AuthUserRecord,
+    errorMessage: string = AUTH_ERRORS.INVALID_CREDENTIALS,
+  ): void {
+    if (user.status === ADMIN_USER_STATUS.DISABLED) {
+      throw new UnauthorizedException(errorMessage);
+    }
+  }
+
+  private async signAccessToken(user: AuthUserRecord): Promise<string> {
+    const payload: JwtAccessPayload = {
+      sub: user.id,
+      email: user.email,
+      role: user.role as AdminRole,
+      mustChangePassword: user.mustChangePassword,
+    };
     return this.jwtService.signAsync(payload);
   }
 
@@ -247,7 +268,7 @@ export class AuthService {
 
   private computeRefreshExpiry(): Date {
     const rawDuration = this.envService.get('JWT_REFRESH_EXPIRES_IN');
-    const ms = parseDurationMs(rawDuration, 30 * 86_400_000);
+    const ms = parseDurationMs(rawDuration, DEFAULT_REFRESH_EXPIRY_MS);
     return new Date(Date.now() + ms);
   }
 }
