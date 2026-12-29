@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
 
-const envCandidates = ['.env', '.env.development', '.env.local'];
+const envCandidates = ['.env', '.env.development'];
 for (const file of envCandidates) {
   if (existsSync(file)) {
     process.loadEnvFile(file);

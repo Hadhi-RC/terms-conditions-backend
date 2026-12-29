@@ -19,17 +19,14 @@ export interface EnvType {
 }
 
 export function resolveEnvFilePaths(envName: string | undefined = process.env.NODE_ENV): string[] {
-  const normalized = (envName ?? 'local').trim().toLowerCase();
-  if (normalized === 'dev' || normalized === 'development') {
-    return ['.env.development', '.env.local', '.env'];
-  }
+  const normalized = (envName ?? 'development').trim().toLowerCase();
   if (normalized === 'uat') {
     return ['.env.uat', '.env'];
   }
   if (normalized === 'production' || normalized === 'prod') {
     return ['.env.production', '.env'];
   }
-  return ['.env.local', '.env.development', '.env'];
+  return ['.env.development', '.env'];
 }
 
 function requiredString(name: string, value: unknown): string {

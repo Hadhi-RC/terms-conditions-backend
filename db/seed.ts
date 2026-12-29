@@ -12,7 +12,7 @@ import {
   SEED_SAMPLE_ENVIRONMENTS,
 } from './seed.constants.js';
 
-const envCandidates = ['.env', '.env.development', '.env.local'];
+const envCandidates = ['.env', '.env.development'];
 for (const file of envCandidates) {
   if (existsSync(file)) {
     process.loadEnvFile(file);

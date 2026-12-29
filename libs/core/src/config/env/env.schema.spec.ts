@@ -61,9 +61,9 @@ describe('env.schema', () => {
   });
 
   it('resolves env file paths per environment', () => {
-    expect(resolveEnvFilePaths('local')).toEqual(['.env.local', '.env.development', '.env']);
-    expect(resolveEnvFilePaths('dev')).toEqual(['.env.development', '.env.local', '.env']);
-    expect(resolveEnvFilePaths('development')).toEqual(['.env.development', '.env.local', '.env']);
+    expect(resolveEnvFilePaths('local')).toEqual(['.env.development', '.env']);
+    expect(resolveEnvFilePaths('dev')).toEqual(['.env.development', '.env']);
+    expect(resolveEnvFilePaths('development')).toEqual(['.env.development', '.env']);
     expect(resolveEnvFilePaths('uat')).toEqual(['.env.uat', '.env']);
     expect(resolveEnvFilePaths('production')).toEqual(['.env.production', '.env']);
   });
