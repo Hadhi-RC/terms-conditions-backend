@@ -12,8 +12,13 @@ export const AUTH_ERRORS = {
   INVALID_CREDENTIALS: 'Invalid email or password',
   INVALID_TOKEN: 'Authentication token is missing or invalid',
   INVALID_REFRESH_TOKEN: 'Invalid or expired refresh token',
+  ALREADY_LOGGED_OUT: 'Session is already logged out',
   INVALID_CURRENT_PASSWORD: 'Current password is incorrect',
   PASSWORD_CHANGE_REQUIRED: 'Password change is required before accessing this resource',
   TENANT_FORBIDDEN: 'Access to the requested organization is forbidden',
   INSUFFICIENT_PERMISSIONS: 'Insufficient permissions to perform this action',
+} as const;
+
+export const AUTH_MESSAGES = {
+  LOGGED_OUT: 'Logged out successfully',
 } as const;

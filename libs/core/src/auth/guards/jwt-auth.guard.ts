@@ -10,7 +10,7 @@ import { JwtService } from '@nestjs/jwt';
 import { eq } from 'drizzle-orm';
 import type { Request } from 'express';
 import { EnvService } from '../../config/env/index.js';
-import { DbService, schema, type AdminRole } from '../../db/index.js';
+import { ADMIN_USER_STATUS, DbService, schema, type AdminRole } from '../../db/index.js';
 import {
   AUTH_ALLOW_MUST_CHANGE_PASSWORD_KEY,
   AUTH_ERRORS,
@@ -66,7 +66,7 @@ export class JwtAuthGuard implements CanActivate {
       .where(eq(schema.adminUsers.id, payload.sub))
       .limit(1);
 
-    if (!user || user.status === 'DISABLED') {
+    if (!user || user.status === ADMIN_USER_STATUS.DISABLED) {
       throw new UnauthorizedException(AUTH_ERRORS.INVALID_TOKEN);
     }
 
