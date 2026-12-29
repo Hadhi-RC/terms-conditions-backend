@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtAuthGuard, PermissionsGuard } from '../../../libs/core/src/auth/index.js';
 import { AppConfigModule } from '../../../libs/core/src/config/config.module.js';
 import { DbModule } from '../../../libs/core/src/db/index.js';
 import { AcceptancesModule } from './acceptances/acceptances.module.js';
@@ -20,6 +22,10 @@ import { UsersModule } from './users/users.module.js';
     AgreementsModule,
     AcceptancesModule,
     AuditModule,
+  ],
+  providers: [
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: PermissionsGuard },
   ],
 })
 export class AppModule {}
