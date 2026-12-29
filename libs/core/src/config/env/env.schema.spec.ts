@@ -35,23 +35,22 @@ describe('env.schema', () => {
     );
   });
 
-  it('normalizes dev and prod NODE_ENV values and accepts local, uat, test', () => {
+  it('normalizes dev and prod NODE_ENV values and accepts uat and test', () => {
     expect(parseEnv({ ...BASE, NODE_ENV: 'dev' }).NODE_ENV).toBe('development');
     expect(parseEnv({ ...BASE, NODE_ENV: 'prod' }).NODE_ENV).toBe('production');
-    expect(parseEnv({ ...BASE, NODE_ENV: 'local' }).NODE_ENV).toBe('local');
     expect(parseEnv({ ...BASE, NODE_ENV: 'uat' }).NODE_ENV).toBe('uat');
     expect(parseEnv({ ...BASE, NODE_ENV: 'test' }).NODE_ENV).toBe('test');
   });
 
   it('rejects unsupported NODE_ENV values', () => {
     expect(() => parseEnv({ ...BASE, NODE_ENV: 'staging' })).toThrow(
-      'NODE_ENV must be one of: local, development, uat, production, test (received "staging")',
+      'NODE_ENV must be one of: development, uat, production, test (received "staging")',
     );
   });
 
   it('applies defaults and preserves extra keys in validateEnvironment', () => {
     const result = validateEnvironment({ ...BASE, EXTRA_KEY: 'ok' });
-    expect(result.NODE_ENV).toBe('local');
+    expect(result.NODE_ENV).toBe('development');
     expect(result.PORT).toBe(3000);
     expect(result.API_PREFIX).toBe('api/v1');
     expect(result.CORS_ORIGIN).toBe('http://localhost:5173');

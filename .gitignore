@@ -1,5 +1,10 @@
 # Compiled output
 /dist
+/.agents
+/.claude
+AGENTS.md
+CLAUDE.md
+MEMORY.md
 /node_modules
 /build
 *.tsbuildinfo

@@ -15,7 +15,7 @@ async function bootstrap() {
   const config = app.get(ConfigService);
   const apiPrefix = config.getOrThrow<string>('API_PREFIX');
 
-  app.setGlobalPrefix(apiPrefix, { exclude: ['health'] });
+  app.setGlobalPrefix(apiPrefix);
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

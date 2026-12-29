@@ -1,4 +1,4 @@
-export const ALLOWED_ENVS = ['local', 'development', 'uat', 'production', 'test'] as const;
+export const ALLOWED_ENVS = ['development', 'uat', 'production', 'test'] as const;
 export type AppEnvironment = (typeof ALLOWED_ENVS)[number];
 
 export const JWT_SECRET_MIN_LENGTH = 32;
@@ -51,7 +51,7 @@ function positivePort(value: unknown): number {
 }
 
 function normalizeNodeEnv(value: unknown): AppEnvironment {
-  const raw = String(value ?? 'local').trim().toLowerCase();
+  const raw = String(value ?? 'development').trim().toLowerCase();
   if (raw === 'dev') return 'development';
   if (raw === 'prod') return 'production';
   if ((ALLOWED_ENVS as readonly string[]).includes(raw)) {
