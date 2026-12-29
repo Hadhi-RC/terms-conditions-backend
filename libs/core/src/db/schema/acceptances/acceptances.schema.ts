@@ -13,8 +13,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { agreementVersion } from '../agreements/agreements.schema.js';
 import { tenants } from '../tenants/tenants.schema.js';
-
-export const ACCEPTANCE_DECISIONS = ['ACCEPTED', 'ACKNOWLEDGED', 'DECLINED'] as const;
+import { ACCEPTANCE_DECISIONS } from './acceptances.constants.js';
 
 export const acceptanceRecord = pgTable(
   'acceptance_record',
@@ -45,7 +44,7 @@ export const acceptanceRecord = pgTable(
   (t) => [
     check(
       'acceptance_record_decision_check',
-      sql`${t.decision} IN ('ACCEPTED', 'ACKNOWLEDGED', 'DECLINED')`,
+      sql`${t.decision} IN ${sql.raw(`(${ACCEPTANCE_DECISIONS.map((d) => `'${d}'`).join(', ')})`)}`,
     ),
     index('acceptance_record_subject_idx').on(t.subjectId, sql`${t.acceptedAt} DESC`),
     index('acceptance_record_tenant_idx').on(t.tenantId, sql`${t.acceptedAt} DESC`),

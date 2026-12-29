@@ -3,6 +3,11 @@ import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { sql } from 'drizzle-orm';
 import pg from 'pg';
 import { EnvService } from '../config/env/index.js';
+import {
+  DB_POOL_CONNECTION_TIMEOUT_MS,
+  DB_POOL_IDLE_TIMEOUT_MS,
+  DB_POOL_MAX,
+} from './db.constants.js';
 import * as schema from './schema/index.js';
 
 export type AppDatabase = NodePgDatabase<typeof schema>;
@@ -22,9 +27,9 @@ export class DbService implements OnModuleDestroy {
     const connectionString = this.envService.get('DATABASE_URL');
     this.pool = new pg.Pool({
       connectionString,
-      max: 10,
-      idleTimeoutMillis: 30_000,
-      connectionTimeoutMillis: 10_000,
+      max: DB_POOL_MAX,
+      idleTimeoutMillis: DB_POOL_IDLE_TIMEOUT_MS,
+      connectionTimeoutMillis: DB_POOL_CONNECTION_TIMEOUT_MS,
     });
 
     this.pool.on('error', (error) => {

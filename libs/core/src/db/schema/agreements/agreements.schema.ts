@@ -15,17 +15,13 @@ import {
 } from 'drizzle-orm/pg-core';
 import { tenants } from '../tenants/tenants.schema.js';
 import { adminUsers } from '../users/users.schema.js';
-
-export const ACCEPTANCE_TYPES = ['contractual', 'privacy_ack', 'optional', 'info'] as const;
-
-export const AGREEMENT_VERSION_STATUSES = [
-  'DRAFT',
-  'IN_LEGAL_REVIEW',
-  'APPROVED',
-  'SCHEDULED',
-  'PUBLISHED',
-  'SUPERSEDED',
-] as const;
+import {
+  ACCEPTANCE_TYPES,
+  AGREEMENT_VERSION_STATUSES,
+  DEFAULT_AGREEMENT_FORMAT,
+  DEFAULT_AGREEMENT_LANGUAGE,
+  DEFAULT_SCREEN_VERSION,
+} from './agreements.constants.js';
 
 export const agreement = pgTable(
   'agreement',
@@ -46,8 +42,8 @@ export const agreement = pgTable(
       .default({}),
     ownerUserId: bigint('owner_user_id', { mode: 'number' }).references(() => adminUsers.id),
     legalEntity: text('legal_entity'),
-    language: text('language').notNull().default('en-US'),
-    format: text('format').notNull().default('RICH_TEXT'),
+    language: text('language').notNull().default(DEFAULT_AGREEMENT_LANGUAGE),
+    format: text('format').notNull().default(DEFAULT_AGREEMENT_FORMAT),
     internalNotes: text('internal_notes'),
     isPublic: boolean('is_public').notNull().default(true),
     isArchived: boolean('is_archived').notNull().default(false),
@@ -57,7 +53,7 @@ export const agreement = pgTable(
   (t) => [
     check(
       'agreement_acceptance_type_check',
-      sql`${t.acceptanceType} IN ('contractual', 'privacy_ack', 'optional', 'info')`,
+      sql`${t.acceptanceType} IN ${sql.raw(`(${ACCEPTANCE_TYPES.map((a) => `'${a}'`).join(', ')})`)}`,
     ),
   ],
 );
@@ -74,7 +70,7 @@ export const agreementVersion = pgTable(
     status: text('status').notNull(),
     content: text('content').notNull(),
     acceptanceStatement: text('acceptance_statement'),
-    screenVersion: text('screen_version').notNull().default('ASV-1.0'),
+    screenVersion: text('screen_version').notNull().default(DEFAULT_SCREEN_VERSION),
     changeSummary: text('change_summary'),
     isMaterial: boolean('is_material').notNull().default(false),
     reacceptanceRequired: boolean('reacceptance_required').notNull().default(false),
@@ -99,7 +95,7 @@ export const agreementVersion = pgTable(
   (t) => [
     check(
       'agreement_version_status_check',
-      sql`${t.status} IN ('DRAFT', 'IN_LEGAL_REVIEW', 'APPROVED', 'SCHEDULED', 'PUBLISHED', 'SUPERSEDED')`,
+      sql`${t.status} IN ${sql.raw(`(${AGREEMENT_VERSION_STATUSES.map((s) => `'${s}'`).join(', ')})`)}`,
     ),
     unique('agreement_version_agreement_label_uq').on(t.agreementId, t.versionLabel),
     uniqueIndex('one_published_per_agreement')

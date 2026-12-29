@@ -11,16 +11,7 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 import { tenants } from '../tenants/tenants.schema.js';
-
-export const ADMIN_ROLES = [
-  'Super Admin',
-  'Legal Administrator',
-  'Support / Operations',
-  'Organization Admin',
-  'Read-only Auditor',
-] as const;
-
-export const ADMIN_USER_STATUSES = ['INVITED', 'ACTIVE', 'DISABLED'] as const;
+import { ADMIN_ROLES, ADMIN_USER_STATUSES } from './users.constants.js';
 
 export const adminUsers = pgTable(
   'admin_users',
@@ -37,9 +28,12 @@ export const adminUsers = pgTable(
   (t) => [
     check(
       'admin_users_role_check',
-      sql`${t.role} IN ('Super Admin', 'Legal Administrator', 'Support / Operations', 'Organization Admin', 'Read-only Auditor')`,
+      sql`${t.role} IN ${sql.raw(`(${ADMIN_ROLES.map((r) => `'${r}'`).join(', ')})`)}`,
     ),
-    check('admin_users_status_check', sql`${t.status} IN ('INVITED', 'ACTIVE', 'DISABLED')`),
+    check(
+      'admin_users_status_check',
+      sql`${t.status} IN ${sql.raw(`(${ADMIN_USER_STATUSES.map((s) => `'${s}'`).join(', ')})`)}`,
+    ),
   ],
 );
 
