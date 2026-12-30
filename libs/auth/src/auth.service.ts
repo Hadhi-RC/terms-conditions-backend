@@ -258,7 +258,7 @@ export class AuthService {
     user: AuthUserRecord,
     errorMessage: string = AUTH_ERRORS.INVALID_CREDENTIALS,
   ): void {
-    if (user.status === ADMIN_USER_STATUS.DISABLED) {
+    if (user.status === ADMIN_USER_STATUS.INACTIVE) {
       throw new UnauthorizedException(errorMessage);
     }
   }

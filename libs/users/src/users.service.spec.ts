@@ -60,7 +60,7 @@ describe('UsersService', () => {
     };
     const users = service({ findById: vi.fn().mockResolvedValue(existing) });
     await expect(
-      users.update(actor(), 1, { status: 'DISABLED' }),
+      users.update(actor(), 1, { status: 'INACTIVE' }),
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 

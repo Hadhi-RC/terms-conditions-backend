@@ -15,6 +15,13 @@
       "when": 1798620000000,
       "tag": "0001_remove_tenant_type",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798620100000,
+      "tag": "0002_rename_disabled_user_status",
+      "breakpoints": true
     }
   ]
 }

@@ -19,13 +19,13 @@ export type AdminRole = (typeof ADMIN_ROLES)[number];
 export const ADMIN_USER_STATUS = {
   INVITED: 'INVITED',
   ACTIVE: 'ACTIVE',
-  DISABLED: 'DISABLED',
+  INACTIVE: 'INACTIVE',
 } as const;
 
 export const ADMIN_USER_STATUSES = [
   ADMIN_USER_STATUS.INVITED,
   ADMIN_USER_STATUS.ACTIVE,
-  ADMIN_USER_STATUS.DISABLED,
+  ADMIN_USER_STATUS.INACTIVE,
 ] as const;
 
 export type AdminUserStatus = (typeof ADMIN_USER_STATUSES)[number];

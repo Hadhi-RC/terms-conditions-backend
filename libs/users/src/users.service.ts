@@ -99,8 +99,8 @@ export class UsersService {
     const existing = await this.repository.findById(userId);
     if (!existing) throw new NotFoundException('User not found');
     this.assertTargetScope(actor, existing.tenantIds);
-    if (dto.status === 'DISABLED' && actor.id === userId)
-      throw new ForbiddenException('You cannot disable your own account');
+    if (dto.status === 'INACTIVE' && actor.id === userId)
+      throw new ForbiddenException('You cannot make your own account inactive');
     const tenantIds =
       dto.tenantIds === undefined
         ? existing.tenantIds

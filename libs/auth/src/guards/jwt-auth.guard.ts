@@ -66,7 +66,7 @@ export class JwtAuthGuard implements CanActivate {
       .where(eq(schema.adminUsers.id, payload.sub))
       .limit(1);
 
-    if (!user || user.status === ADMIN_USER_STATUS.DISABLED) {
+    if (!user || user.status === ADMIN_USER_STATUS.INACTIVE) {
       throw new UnauthorizedException(AUTH_ERRORS.INVALID_TOKEN);
     }
 

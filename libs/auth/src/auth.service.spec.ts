@@ -50,22 +50,22 @@ describe('AuthService', () => {
     );
   });
 
-  it('rejects disabled user with generic invalid credentials error', async () => {
+  it('rejects inactive user with generic invalid credentials error', async () => {
     const hash = await bcrypt.hash('CorrectPass123!', 4);
     const dbMock = createDbMock([
       {
         id: 1,
-        email: 'disabled@example.com',
+        email: 'inactive@example.com',
         passwordHash: hash,
         role: 'Super Admin',
-        status: 'DISABLED',
+        status: 'INACTIVE',
         mustChangePassword: false,
       },
     ]);
     const service = new AuthService(dbMock as unknown as DbService, jwtService, envService);
 
     await expect(
-      service.login({ email: 'disabled@example.com', password: 'CorrectPass123!' }),
+      service.login({ email: 'inactive@example.com', password: 'CorrectPass123!' }),
     ).rejects.toThrow(new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS));
   });
 

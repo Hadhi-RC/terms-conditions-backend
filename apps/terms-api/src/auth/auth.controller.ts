@@ -57,7 +57,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Authenticate with email and password' })
   @ApiOkResponse({ type: LoginApiResponseDto, description: 'Login succeeded' })
   @ApiBadRequestResponse({ description: 'Email or password format is invalid' })
-  @ApiUnauthorizedResponse({ description: 'Invalid credentials or inactive/disabled account' })
+  @ApiUnauthorizedResponse({ description: 'Invalid credentials or inactive account' })
   login(@Body() dto: LoginDto): Promise<LoginResponseDto> {
     return this.authService.login(dto);
   }
