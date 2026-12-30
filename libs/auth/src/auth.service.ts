@@ -68,12 +68,23 @@ export class AuthService {
       throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
     }
 
-    const passwordMatches = await bcrypt.compare(dto.password, user.passwordHash);
+    const passwordMatches = await bcrypt.compare(
+      dto.password,
+      user.passwordHash,
+    );
     if (!passwordMatches) {
       throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
     }
 
     this.assertUserActive(user);
+
+    if (user.status === ADMIN_USER_STATUS.INVITED) {
+      await this.dbService.db
+        .update(schema.adminUsers)
+        .set({ status: ADMIN_USER_STATUS.ACTIVE })
+        .where(eq(schema.adminUsers.id, user.id));
+      user.status = ADMIN_USER_STATUS.ACTIVE;
+    }
 
     const accessToken = await this.signAccessToken(user);
     const refreshToken = await this.issueRefreshToken(user.id);
@@ -99,7 +110,10 @@ export class AuthService {
         mustChangePassword: schema.adminUsers.mustChangePassword,
       })
       .from(schema.refreshToken)
-      .innerJoin(schema.adminUsers, eq(schema.refreshToken.userId, schema.adminUsers.id))
+      .innerJoin(
+        schema.adminUsers,
+        eq(schema.refreshToken.userId, schema.adminUsers.id),
+      )
       .where(
         and(
           eq(schema.refreshToken.tokenHash, incomingHash),
@@ -191,7 +205,10 @@ export class AuthService {
       throw new UnauthorizedException(AUTH_ERRORS.INVALID_TOKEN);
     }
 
-    const currentMatches = await bcrypt.compare(dto.currentPassword, user.passwordHash);
+    const currentMatches = await bcrypt.compare(
+      dto.currentPassword,
+      user.passwordHash,
+    );
     if (!currentMatches) {
       throw new UnauthorizedException(AUTH_ERRORS.INVALID_CURRENT_PASSWORD);
     }
@@ -272,5 +289,3 @@ export class AuthService {
     return new Date(Date.now() + ms);
   }
 }
-
-
