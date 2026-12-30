@@ -1,5 +1,10 @@
 import type { AdminRole, AdminUserStatus } from '../../../core/src/db/index.js';
 
+export interface OrganizationAccess {
+  id: string;
+  name: string;
+}
+
 export interface UserResponse {
   id: number;
   name: string;
@@ -7,6 +12,7 @@ export interface UserResponse {
   role: AdminRole;
   status: AdminUserStatus;
   tenantIds: string[];
+  organizations: OrganizationAccess[];
   createdAt: Date;
 }
 

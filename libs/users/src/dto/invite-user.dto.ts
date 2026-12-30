@@ -4,6 +4,8 @@ import {
   IsEmail,
   IsIn,
   IsNotEmpty,
+  IsOptional,
+  IsBoolean,
   IsString,
 } from 'class-validator';
 import {
@@ -26,4 +28,8 @@ export class InviteUserDto {
   @ArrayMinSize(1)
   @IsString({ each: true })
   tenantIds!: string[];
+
+  @IsOptional()
+  @IsBoolean()
+  sendInviteLink?: boolean;
 }

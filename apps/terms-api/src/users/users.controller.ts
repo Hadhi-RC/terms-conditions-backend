@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -15,6 +16,8 @@ import {
 } from '../../../../libs/auth/src/index.js';
 import {
   InviteUserDto,
+  UpdateUserDto,
+  UserListQueryDto,
   UsersService,
 } from '../../../../libs/users/src/index.js';
 
@@ -28,16 +31,34 @@ export class UsersController {
   @RequirePermissions({ action: 'read', subject: 'User' })
   list(
     @CurrentUser() user: AuthenticatedUser,
-    @Query('tenantId') tenantId?: string,
-    @Query('page', new ParseIntPipe({ optional: true })) page = 1,
+    @Query() query: UserListQueryDto,
   ) {
-    return this.usersService.list(user, tenantId, page);
+    return this.usersService.list(user, query);
+  }
+
+  @Get(':id')
+  @RequirePermissions({ action: 'read', subject: 'User' })
+  get(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.usersService.get(user, id);
   }
 
   @Post()
   @RequirePermissions({ action: 'create', subject: 'User' })
   invite(@CurrentUser() user: AuthenticatedUser, @Body() dto: InviteUserDto) {
     return this.usersService.invite(user, dto);
+  }
+
+  @Patch(':id')
+  @RequirePermissions({ action: 'update', subject: 'User' })
+  update(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateUserDto,
+  ) {
+    return this.usersService.update(user, id, dto);
   }
 
   @Post(':id/resend-invite')
