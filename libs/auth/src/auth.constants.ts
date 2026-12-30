@@ -14,7 +14,8 @@ export const AUTH_ERRORS = {
   INVALID_REFRESH_TOKEN: 'Invalid or expired refresh token',
   ALREADY_LOGGED_OUT: 'Session is already logged out',
   INVALID_CURRENT_PASSWORD: 'Current password is incorrect',
-  PASSWORD_CHANGE_REQUIRED: 'Password change is required before accessing this resource',
+  PASSWORD_CHANGE_REQUIRED:
+    'Password change is required before accessing this resource',
   TENANT_FORBIDDEN: 'Access to the requested organization is forbidden',
   INSUFFICIENT_PERMISSIONS: 'Insufficient permissions to perform this action',
 } as const;

@@ -8,7 +8,9 @@ export class EnvService implements OnModuleInit {
   private readonly logger = new Logger(EnvService.name);
   private env!: EnvType;
 
-  constructor(private readonly nestConfigService: NestConfigService<EnvType, true>) {}
+  constructor(
+    private readonly nestConfigService: NestConfigService<EnvType, true>,
+  ) {}
 
   onModuleInit(): void {
     this.logger.log('Initializing environment configuration...');
@@ -16,7 +18,10 @@ export class EnvService implements OnModuleInit {
       this.validateEnv();
       this.logger.log('Environment configuration initialized successfully');
     } catch (error) {
-      this.logger.error('Failed to initialize environment configuration', error);
+      this.logger.error(
+        'Failed to initialize environment configuration',
+        error,
+      );
       throw new EnvError('VALIDATION_FAILED', {
         message: 'Environment configuration initialization failed',
         cause: error,
@@ -54,13 +59,23 @@ export class EnvService implements OnModuleInit {
       API_PREFIX: this.nestConfigService.get('API_PREFIX'),
       CORS_ORIGIN: this.nestConfigService.get('CORS_ORIGIN'),
       DATABASE_URL: this.nestConfigService.get('DATABASE_URL'),
-      DATABASE_URL_UNPOOLED: this.nestConfigService.get('DATABASE_URL_UNPOOLED'),
+      DATABASE_URL_UNPOOLED: this.nestConfigService.get(
+        'DATABASE_URL_UNPOOLED',
+      ),
       JWT_ACCESS_SECRET: this.nestConfigService.get('JWT_ACCESS_SECRET'),
       JWT_REFRESH_SECRET: this.nestConfigService.get('JWT_REFRESH_SECRET'),
-      JWT_ACCESS_EXPIRES_IN: this.nestConfigService.get('JWT_ACCESS_EXPIRES_IN'),
-      JWT_REFRESH_EXPIRES_IN: this.nestConfigService.get('JWT_REFRESH_EXPIRES_IN'),
-      SENDGRID_API_KEY: this.nestConfigService.get('SENDGRID_API_KEY'),
-      SENDGRID_FROM_EMAIL: this.nestConfigService.get('SENDGRID_FROM_EMAIL'),
+      JWT_ACCESS_EXPIRES_IN: this.nestConfigService.get(
+        'JWT_ACCESS_EXPIRES_IN',
+      ),
+      JWT_REFRESH_EXPIRES_IN: this.nestConfigService.get(
+        'JWT_REFRESH_EXPIRES_IN',
+      ),
+      SMTP_HOST: this.nestConfigService.get('SMTP_HOST'),
+      SMTP_PORT: this.nestConfigService.get('SMTP_PORT'),
+      SMTP_USER: this.nestConfigService.get('SMTP_USER'),
+      SMTP_PASSWORD: this.nestConfigService.get('SMTP_PASSWORD'),
+      SMTP_FROM: this.nestConfigService.get('SMTP_FROM'),
+      APP_LOGIN_URL: this.nestConfigService.get('APP_LOGIN_URL'),
     };
 
     try {

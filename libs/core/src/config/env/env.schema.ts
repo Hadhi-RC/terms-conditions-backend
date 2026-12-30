@@ -1,4 +1,9 @@
-export const ALLOWED_ENVS = ['development', 'uat', 'production', 'test'] as const;
+export const ALLOWED_ENVS = [
+  'development',
+  'uat',
+  'production',
+  'test',
+] as const;
 export type AppEnvironment = (typeof ALLOWED_ENVS)[number];
 
 export const JWT_SECRET_MIN_LENGTH = 32;
@@ -14,11 +19,17 @@ export interface EnvType {
   JWT_REFRESH_SECRET: string;
   JWT_ACCESS_EXPIRES_IN: string;
   JWT_REFRESH_EXPIRES_IN: string;
-  SENDGRID_API_KEY?: string;
-  SENDGRID_FROM_EMAIL?: string;
+  SMTP_HOST?: string;
+  SMTP_PORT?: string;
+  SMTP_USER?: string;
+  SMTP_PASSWORD?: string;
+  SMTP_FROM?: string;
+  APP_LOGIN_URL?: string;
 }
 
-export function resolveEnvFilePaths(envName: string | undefined = process.env.NODE_ENV): string[] {
+export function resolveEnvFilePaths(
+  envName: string | undefined = process.env.NODE_ENV,
+): string[] {
   const normalized = (envName ?? 'development').trim().toLowerCase();
   if (normalized === 'uat') {
     return ['.env.uat', '.env'];
@@ -51,7 +62,9 @@ function positivePort(value: unknown): number {
 }
 
 function normalizeNodeEnv(value: unknown): AppEnvironment {
-  const raw = String(value ?? 'development').trim().toLowerCase();
+  const raw = String(value ?? 'development')
+    .trim()
+    .toLowerCase();
   if (raw === 'dev') return 'development';
   if (raw === 'prod') return 'production';
   if ((ALLOWED_ENVS as readonly string[]).includes(raw)) {
@@ -64,14 +77,24 @@ function normalizeNodeEnv(value: unknown): AppEnvironment {
 
 export function parseEnv(config: Record<string, unknown>): EnvType {
   const databaseUrl = requiredString('DATABASE_URL', config.DATABASE_URL);
-  const jwtAccessSecret = requiredString('JWT_ACCESS_SECRET', config.JWT_ACCESS_SECRET);
-  const jwtRefreshSecret = requiredString('JWT_REFRESH_SECRET', config.JWT_REFRESH_SECRET);
+  const jwtAccessSecret = requiredString(
+    'JWT_ACCESS_SECRET',
+    config.JWT_ACCESS_SECRET,
+  );
+  const jwtRefreshSecret = requiredString(
+    'JWT_REFRESH_SECRET',
+    config.JWT_REFRESH_SECRET,
+  );
 
   if (jwtAccessSecret.length < JWT_SECRET_MIN_LENGTH) {
-    throw new Error(`JWT_ACCESS_SECRET must contain at least ${JWT_SECRET_MIN_LENGTH} characters`);
+    throw new Error(
+      `JWT_ACCESS_SECRET must contain at least ${JWT_SECRET_MIN_LENGTH} characters`,
+    );
   }
   if (jwtRefreshSecret.length < JWT_SECRET_MIN_LENGTH) {
-    throw new Error(`JWT_REFRESH_SECRET must contain at least ${JWT_SECRET_MIN_LENGTH} characters`);
+    throw new Error(
+      `JWT_REFRESH_SECRET must contain at least ${JWT_SECRET_MIN_LENGTH} characters`,
+    );
   }
 
   return {
@@ -83,14 +106,22 @@ export function parseEnv(config: Record<string, unknown>): EnvType {
     DATABASE_URL_UNPOOLED: optionalString(config.DATABASE_URL_UNPOOLED),
     JWT_ACCESS_SECRET: jwtAccessSecret,
     JWT_REFRESH_SECRET: jwtRefreshSecret,
-    JWT_ACCESS_EXPIRES_IN: optionalString(config.JWT_ACCESS_EXPIRES_IN) ?? '15m',
-    JWT_REFRESH_EXPIRES_IN: optionalString(config.JWT_REFRESH_EXPIRES_IN) ?? '30d',
-    SENDGRID_API_KEY: optionalString(config.SENDGRID_API_KEY),
-    SENDGRID_FROM_EMAIL: optionalString(config.SENDGRID_FROM_EMAIL),
+    JWT_ACCESS_EXPIRES_IN:
+      optionalString(config.JWT_ACCESS_EXPIRES_IN) ?? '15m',
+    JWT_REFRESH_EXPIRES_IN:
+      optionalString(config.JWT_REFRESH_EXPIRES_IN) ?? '30d',
+    SMTP_HOST: optionalString(config.SMTP_HOST),
+    SMTP_PORT: optionalString(config.SMTP_PORT),
+    SMTP_USER: optionalString(config.SMTP_USER),
+    SMTP_PASSWORD: optionalString(config.SMTP_PASSWORD),
+    SMTP_FROM: optionalString(config.SMTP_FROM),
+    APP_LOGIN_URL: optionalString(config.APP_LOGIN_URL),
   };
 }
 
-export function validateEnvironment(config: Record<string, unknown>): Record<string, unknown> & EnvType {
+export function validateEnvironment(
+  config: Record<string, unknown>,
+): Record<string, unknown> & EnvType {
   return {
     ...config,
     ...parseEnv(config),
