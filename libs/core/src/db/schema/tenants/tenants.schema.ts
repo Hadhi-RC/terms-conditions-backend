@@ -5,7 +5,6 @@ export const tenants = pgTable('tenants', {
   accountId: varchar('account_id', { length: 255 }).notNull().unique(),
   name: varchar('name', { length: 255 }).notNull(),
   legalName: text('legal_name'),
-  type: text('type'),
   address: text('address'),
   logoPath: varchar('logo_path', { length: 500 }),
   description: text('description'),

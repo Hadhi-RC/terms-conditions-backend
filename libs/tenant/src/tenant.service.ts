@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { ADMIN_ROLE } from '../../core/src/db/index.js';
 import { TenantRepository, TENANT_PAGE_SIZE } from './tenant.repository.js';
 import type {
@@ -26,10 +26,6 @@ export class TenantService {
     }
 
     const normalized = this.normalizeCreateInput(input);
-    if (await this.tenantRepository.findByAccountId(normalized.accountId)) {
-      throw new ConflictException('Organization account ID already exists');
-    }
-
     const tenant = await this.tenantRepository.create(normalized);
     await this.tenantRepository.audit(actor, tenant.id, 'TENANT_CREATED', null, tenant);
     return tenant;
@@ -61,10 +57,8 @@ export class TenantService {
 
   private normalizeCreateInput(input: CreateTenantInput): CreateTenantInput {
     return {
-      accountId: input.accountId.trim(),
       name: input.name.trim(),
       legalName: this.optionalText(input.legalName),
-      type: this.optionalText(input.type),
       address: this.optionalText(input.address),
       logoPath: this.optionalText(input.logoPath),
       description: this.optionalText(input.description),
@@ -75,7 +69,6 @@ export class TenantService {
     return {
       ...(input.name !== undefined ? { name: input.name.trim() } : {}),
       ...(input.legalName !== undefined ? { legalName: this.optionalText(input.legalName) } : {}),
-      ...(input.type !== undefined ? { type: this.optionalText(input.type) } : {}),
       ...(input.address !== undefined ? { address: this.optionalText(input.address) } : {}),
       ...(input.logoPath !== undefined ? { logoPath: this.optionalText(input.logoPath) } : {}),
       ...(input.description !== undefined ? { description: this.optionalText(input.description) } : {}),

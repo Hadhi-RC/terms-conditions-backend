@@ -38,30 +38,30 @@ export class TenantRepository {
     return tenant;
   }
 
-  async findByAccountId(accountId: string) {
-    const [tenant] = await this.dbService.db
-      .select({ id: schema.tenants.id })
-      .from(schema.tenants)
-      .where(eq(schema.tenants.accountId, accountId))
-      .limit(1);
-    return tenant;
-  }
-
   async create(input: CreateTenantInput) {
+    const accountId = this.generateAccountId(input.name);
     const [tenant] = await this.dbService.db
       .insert(schema.tenants)
       .values({
         id: randomBytes(19).toString('base64url'),
-        accountId: input.accountId,
+        accountId,
         name: input.name,
         legalName: input.legalName,
-        type: input.type,
         address: input.address,
         logoPath: input.logoPath,
         description: input.description,
       })
       .returning({ id: schema.tenants.id, isActive: schema.tenants.isActive });
     return tenant;
+  }
+
+  private generateAccountId(name: string): string {
+    const slug = name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48) || 'organization';
+    return `${slug}-${randomBytes(4).toString('hex')}`;
   }
 
   async update(id: string, input: UpdateTenantInput) {

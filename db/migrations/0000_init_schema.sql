@@ -141,7 +141,6 @@ CREATE TABLE "tenants" (
 	"account_id" varchar(255) NOT NULL,
 	"name" varchar(255) NOT NULL,
 	"legal_name" text,
-	"type" text,
 	"address" text,
 	"logo_path" varchar(500),
 	"description" text,

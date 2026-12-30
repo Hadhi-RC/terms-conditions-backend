@@ -2,12 +2,6 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class CreateTenantDto {
-  @ApiProperty({ example: 'demo-org' })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(255)
-  accountId!: string;
-
   @ApiProperty({ example: 'Demo Organization' })
   @IsString()
   @IsNotEmpty()
@@ -18,11 +12,6 @@ export class CreateTenantDto {
   @IsOptional()
   @IsString()
   legalName?: string;
-
-  @ApiPropertyOptional({ example: 'Brand' })
-  @IsOptional()
-  @IsString()
-  type?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

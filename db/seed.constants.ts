@@ -16,7 +16,6 @@ export const SAMPLE_TENANT = {
   accountId: 'prov-default-org',
   name: 'Provenance Demo Organization',
   legalName: 'Provenance Demo Organization LLC',
-  type: 'Brand',
   description: 'Sample organization seeded for DEV/UAT environments.',
   isActive: true,
 } as const;
