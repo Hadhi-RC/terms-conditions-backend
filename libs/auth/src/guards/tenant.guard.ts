@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { ADMIN_ROLE } from '../../db/index.js';
+import { ADMIN_ROLE } from '../../../core/src/db/index.js';
 import { AUTH_ERRORS, AUTH_PUBLIC_KEY, TENANT_HEADER } from '../auth.constants.js';
 import type { AuthenticatedRequest } from './jwt-auth.guard.js';
 

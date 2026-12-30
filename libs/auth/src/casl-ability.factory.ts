@@ -1,6 +1,6 @@
 import { AbilityBuilder, createMongoAbility, type MongoAbility } from '@casl/ability';
 import { Injectable } from '@nestjs/common';
-import type { AdminRole } from '../db/index.js';
+import type { AdminRole } from '../../core/src/db/index.js';
 
 export type CaslAction = 'manage' | 'create' | 'read' | 'update' | 'delete' | 'export' | 'archive';
 export type CaslSubject =

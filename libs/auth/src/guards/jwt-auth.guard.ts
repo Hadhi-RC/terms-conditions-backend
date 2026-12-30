@@ -9,8 +9,8 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { eq } from 'drizzle-orm';
 import type { Request } from 'express';
-import { EnvService } from '../../config/env/index.js';
-import { ADMIN_USER_STATUS, DbService, schema, type AdminRole } from '../../db/index.js';
+import { EnvService } from '../../../core/src/config/env/index.js';
+import { ADMIN_USER_STATUS, DbService, schema, type AdminRole } from '../../../core/src/db/index.js';
 import {
   AUTH_ALLOW_MUST_CHANGE_PASSWORD_KEY,
   AUTH_ERRORS,

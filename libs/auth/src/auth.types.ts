@@ -1,4 +1,4 @@
-import type { AdminRole } from '../db/index.js';
+import type { AdminRole } from '../../core/src/db/index.js';
 
 export interface JwtAccessPayload {
   sub: number;

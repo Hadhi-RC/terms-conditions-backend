@@ -1,8 +1,8 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
-import { Public } from '../../../../libs/core/src/auth/index.js';
+import { Public } from '../../../../libs/auth/src/index.js';
 import { DbService } from '../../../../libs/core/src/db/index.js';
-import { HealthResponseDto } from './dto/health-response.dto.js';
+import { HealthResponseDto } from '../../../../libs/core/src/health/dto/health-response.dto.js';
 
 @Public()
 @ApiTags('Health')

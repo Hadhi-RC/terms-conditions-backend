@@ -16,8 +16,8 @@ import {
   CurrentUser,
   Public,
   type AuthenticatedUser,
-} from '../../../../libs/core/src/auth/index.js';
-import { AuthService } from './auth.service.js';
+} from '../../../../libs/auth/src/index.js';
+import { AuthService } from '../../../../libs/auth/src/auth.service.js';
 import {
   LoginResponseDto,
   LoginApiResponseDto,
@@ -26,11 +26,11 @@ import {
   MeResponseDto,
   RefreshApiResponseDto,
   RefreshResponseDto,
-} from './dto/auth-response.dto.js';
-import { ChangePasswordDto } from './dto/change-password.dto.js';
-import { LoginDto } from './dto/login.dto.js';
-import { LogoutDto } from './dto/logout.dto.js';
-import { RefreshDto } from './dto/refresh.dto.js';
+} from '../../../../libs/auth/src/dto/auth-response.dto.js';
+import { ChangePasswordDto } from '../../../../libs/auth/src/dto/change-password.dto.js';
+import { LoginDto } from '../../../../libs/auth/src/dto/login.dto.js';
+import { LogoutDto } from '../../../../libs/auth/src/dto/logout.dto.js';
+import { RefreshDto } from '../../../../libs/auth/src/dto/refresh.dto.js';
 
 @ApiTags('Auth')
 @ApiExtraModels(

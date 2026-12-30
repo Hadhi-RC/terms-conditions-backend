@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ApiResponseDto } from '../../../../../libs/core/src/http/index.js';
+import { ApiResponseDto } from '../../http/index.js';
 
 export class HealthDataDto {
   @ApiProperty({ example: 'ok' })

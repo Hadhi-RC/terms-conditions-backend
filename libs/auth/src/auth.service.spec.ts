@@ -2,9 +2,9 @@ import { UnauthorizedException } from '@nestjs/common';
 import type { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcrypt';
 import { describe, expect, it, vi } from 'vitest';
-import { AUTH_ERRORS, AUTH_MESSAGES } from '../../../../libs/core/src/auth/index.js';
-import type { EnvService } from '../../../../libs/core/src/config/env/index.js';
-import type { DbService } from '../../../../libs/core/src/db/index.js';
+import { AUTH_ERRORS, AUTH_MESSAGES } from './auth.constants.js';
+import type { EnvService } from '../../core/src/config/env/index.js';
+import type { DbService } from '../../core/src/db/index.js';
 import { AuthService } from './auth.service.js';
 
 function createDbMock(rows: unknown[], updatedRows: unknown[] = []) {
@@ -170,3 +170,5 @@ describe('AuthService', () => {
     );
   });
 });
+
+

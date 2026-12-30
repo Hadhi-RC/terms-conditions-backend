@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ApiResponseDto } from '../../../../../libs/core/src/http/index.js';
+import { ApiResponseDto } from '../../../core/src/http/index.js';
 
 export class LoginResponseDto {
   @ApiProperty({ description: 'Short-lived JWT access token' })
@@ -13,7 +13,7 @@ export class LoginResponseDto {
 }
 
 export class RefreshResponseDto {
-  @ApiProperty({ description: 'Newly issued short-lived JWT access token' })
+  @ApiProperty({ description: 'Newly issued short-lived access token' })
   accessToken!: string;
 
   @ApiProperty({ description: 'Rotated opaque refresh token' })

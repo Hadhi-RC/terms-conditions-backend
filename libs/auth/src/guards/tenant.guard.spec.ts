@@ -1,7 +1,7 @@
 import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import type { Reflector } from '@nestjs/core';
 import { describe, expect, it, vi } from 'vitest';
-import { ADMIN_ROLE } from '../../db/index.js';
+import { ADMIN_ROLE } from '../../../core/src/db/index.js';
 import { TENANT_HEADER } from '../auth.constants.js';
 import type { AuthenticatedUser } from '../auth.types.js';
 import { TenantGuard } from './tenant.guard.js';

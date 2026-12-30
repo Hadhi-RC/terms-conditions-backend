@@ -8,20 +8,20 @@ import {
   AUTH_MESSAGES,
   BCRYPT_ROUNDS,
   REFRESH_TOKEN_BYTES,
-  type JwtAccessPayload,
-} from '../../../../libs/core/src/auth/index.js';
-import { EnvService } from '../../../../libs/core/src/config/env/index.js';
+} from './auth.constants.js';
+import type { JwtAccessPayload } from './auth.types.js';
+import { EnvService } from '../../core/src/config/env/index.js';
 import {
   ADMIN_USER_STATUS,
   DbService,
   schema,
   type AdminRole,
-} from '../../../../libs/core/src/db/index.js';
+} from '../../core/src/db/index.js';
 import {
   DEFAULT_REFRESH_EXPIRY_MS,
   hashToken,
   parseDurationMs,
-} from '../../../../libs/core/src/utils/index.js';
+} from '../../core/src/utils/index.js';
 import type {
   LoginResponseDto,
   MeResponseDto,
@@ -272,3 +272,5 @@ export class AuthService {
     return new Date(Date.now() + ms);
   }
 }
+
+

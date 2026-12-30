@@ -1,13 +1,10 @@
 import { Module } from '@nestjs/common';
 import { JwtModule, type JwtSignOptions } from '@nestjs/jwt';
-import {
-  CaslAbilityFactory,
-  JwtAuthGuard,
-  PermissionsGuard,
-  TenantGuard,
-} from '../../../../libs/core/src/auth/index.js';
-import { EnvService } from '../../../../libs/core/src/config/env/index.js';
-import { AuthController } from './auth.controller.js';
+import { CaslAbilityFactory } from './casl-ability.factory.js';
+import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { PermissionsGuard } from './guards/permissions.guard.js';
+import { TenantGuard } from './guards/tenant.guard.js';
+import { EnvService } from '../../core/src/config/env/index.js';
 import { AuthService } from './auth.service.js';
 
 @Module({
@@ -22,8 +19,9 @@ import { AuthService } from './auth.service.js';
       }),
     }),
   ],
-  controllers: [AuthController],
   providers: [AuthService, CaslAbilityFactory, JwtAuthGuard, PermissionsGuard, TenantGuard],
-  exports: [JwtModule, CaslAbilityFactory, JwtAuthGuard, PermissionsGuard, TenantGuard],
+  exports: [JwtModule, AuthService, CaslAbilityFactory, JwtAuthGuard, PermissionsGuard, TenantGuard],
 })
 export class AuthModule {}
+
+
